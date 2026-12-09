@@ -1,6 +1,9 @@
-# WinDirStat 简介
+## 仓库说明
 
-WinDirStat 是一款 Windows 磁盘使用分析与清理工具。它扫描本地磁盘、文件夹、网络共享、MTP 设备，以及 S3、Azure Blob、WebDAV 等云存储，通过可排序文件列表、文件类型统计和树状图、旭日图、火焰图展示空间占用，用于查找大文件与重复文件、检查权限、估算存储成本，并支持清理与恢复已删除文件。
+本仓库为 WinDirStat（Windows Directory Statistics）项目：一款 Windows 平台的磁盘使用分析与清理工具，可扫描本地磁盘、文件夹、网络共享、MTP 设备及云存储，以列表、文件类型统计和树状图/旭日图/火焰图展示空间占用，用于定位大文件与重复文件、检查权限、估算存储成本，并支持清理与恢复已删除文件。
+
+- 原仓库地址：https://github.com/windirstat/windirstat
+- 百度网盘分享：https://pan.baidu.com/s/1XL_aJkthvoGdPdsaxkb09A?pwd=qxrw （提取码：qxrw）
 
 ---
 
