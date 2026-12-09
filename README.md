@@ -1,118 +1,64 @@
-# WinDirStat - Windows Directory Statistics
+# WinDirStat
 
-## Description
+WinDirStat（Windows Directory Statistics）是一款 Windows 平台的磁盘使用分析与清理工具。它可以扫描本地驱动器、文件夹、网络共享、MTP 设备，以及 S3、Azure Blob、WebDAV 等云存储，并通过可排序文件列表、文件类型统计和 treemap、sunburst、火焰图等可视化视图展示占用情况，帮助你定位大文件、重复文件并进行清理。
 
-WinDirStat is a disk usage analyzer and cleanup assistant for Microsoft Windows. Scan drives, folders, network shares, connected MTP devices, S3-compatible storage, Azure Blob Storage, or WebDAV collections, then explore usage through sortable file lists, file-type statistics, and interactive treemaps, sunbursts, or flame graphs.
+## 主要功能
 
-Find large or duplicate files, inspect permissions, estimate storage costs, export reports, and run cleanup or deleted-file recovery tools. See the [website](https://windirstat.net/) for an overview and the [user guide](https://github.com/windirstat/windirstat/wiki) for usage details.
+- 多个驱动器或文件夹同时扫描，支持暂停、继续、刷新，以及提升权限后的 NTFS 加速扫描
+- 云存储通过元数据列表扫描（不下载文件内容），显示逻辑大小并明确标记未完成的扫描
+- 展示最大文件、文件类型、逻辑/物理大小、硬链接、空闲与未知空间，可视化视图可切换
+- 按名称、大小、文件/文件夹类型、所有者搜索；支持路径、名称、大小、时间过滤与正则表达式
+- 可配置哈希算法的重复文件检测，带云文件保护；稀疏哈希结果标记为「可能的重复文件」
+- 查看文件与文件夹权限条目，按修改时间估算存储分层成本
+- 监控文件系统变化；扫描结果可保存/加载为 CSV 或 JSON，也可从命令行导出扫描、重复项、权限报告
+- 从 NTFS、exFAT、FAT 驱动器恢复已删除文件（需管理员权限，实际效果取决于元数据与文件数据是否仍存活）
+- 打开、移动、删除文件，运行 Windows 清理工具、NTFS 压缩、硬链接去重与自定义清理命令
+- 自定义布局、列、颜色、字体和工具栏，支持深色模式、便携设置、多语言及资源管理器集成
 
-### Major features
+## 安装
 
-* Scan multiple drives or folders together, with pause/resume, refresh, and accelerated local NTFS scanning when elevated
-* Inspect cloud storage through metadata listings, with saved connections, logical-size totals, and explicit incomplete-scan indicators
-* Explore largest files, file types, logical versus physical size, hardlinks, and free/unknown space with configurable visualizations
-* Search scanned results by name, size, file/folder type, or owner; filter scans by path, name, size, or age, with regular-expression support
-* Detect duplicates using configurable hashes and cloud-file safeguards; optional sparse hashing labels sampled matches as **Probable duplicates**
-* Inspect file and folder permission entries and estimate storage tier costs by file modification age
-* Watch file-system changes, save/load scans as CSV or JSON, and export scan, duplicate, or permission reports from the command line
-* [Recover deleted files](https://github.com/windirstat/windirstat/wiki/Recovering-Files) from local NTFS, exFAT, and FAT drives with administrator access; recovery depends on surviving metadata and file data
-* Open, move, or delete files; run Windows cleanup tools, NTFS compression, hardlink deduplication, and custom cleanup commands
-* Customize layouts, columns, colors, fonts, and toolbar size, with dark mode, portable settings, translations, and Explorer integration
+推荐使用包管理器安装，便于后续更新：
 
-For changes in recent versions, please check out [the change log](CHANGELOG.md).
+- Microsoft Store：https://apps.microsoft.com/detail/9ph1gl95p3wf
+- winget：`winget install -e --id WinDirStat.WinDirStat`（升级用 `winget upgrade`）
+- Chocolatey：`choco install windirstat`
+- Scoop：先 `scoop bucket add extras`，再 `scoop install extras/windirstat`
 
-### Getting started
+如需手动安装、便携版或旧版本，可前往 GitHub Releases：https://github.com/windirstat/windirstat/releases/latest 。不确定选哪个时，下载 **64 位 MSI 安装包**。
 
-1. Choose drives or **Individual Folders** in **Select Drives**. Use the add-folder button to scan several folders together. Connected MTP devices appear under **Individual Drives**. For cloud storage, use **File > Select Cloud Storage** and add or select a connection.
-2. Enable **Scan for duplicate files** only when needed; hashing adds file reads. Direct cloud scans list metadata without downloading file contents and do not perform duplicate detection. For accelerated full-drive NTFS scans, use **File > Run Elevated**.
-3. Sort **All Files** or open **Largest Files**, select an item to locate it in the visualization, and use `Ctrl+F` to search. Right-click column headers to choose details and use **View** to switch graphs.
-4. Review items in Explorer before cleanup, then refresh affected results. Use **File > Save Results To CSV/JSON** to keep a scan snapshot.
+| 下载文件 | 适用场景 |
+| --- | --- |
+| WinDirStat-x64.msi | 现代 Intel/AMD 64 位 Windows（推荐） |
+| WinDirStat-arm64.msi | ARM64 设备（如部分 Surface、骁龙笔记本） |
+| WinDirStat-x86.msi | 旧版 32 位 Windows |
+| MSIX bundle | 跨架构的商店式部署，系统自动选择合适包 |
+| WinDirStat.zip / WinDirStat.7z | 便携使用，解压后运行对应架构的可执行文件 |
 
-For scripting, use `/SaveTo`, `/SaveDupesTo`, or `/SavePermsTo` followed by an output filename and scan targets. Save modes write a report and exit; `/LoadFrom` reopens a saved scan. See [command-line examples and export formats](https://github.com/windirstat/windirstat/wiki/Command-Line-and-CSV).
+使用压缩包运行时不会自动启用便携设置：请在 Options → Settings → General → Run in portable mode 中开启，或将可执行文件改名为 `WinDirStat-portable.exe` 以强制使用同目录的 `.ini` 配置。记住的云凭证保存在 Windows 凭据管理器中，不会随 INI 文件一起携带。
 
-An incomplete scan retains the items already found and marks affected branches. Save modes return a nonzero exit code when scanning is incomplete, even if a report was written. Cloud physical allocation is unknown and appears blank; use logical size to compare cloud content.
+## 使用
 
-### Installation
+1. 在 Select Drives 中选择驱动器或 **Individual Folders**，可用添加按钮同时扫描多个文件夹；云存储通过 File → Select Cloud Storage 添加或选择连接。MTP 设备显示在 Individual Drives 下。
+2. 仅在需要时勾选 **Scan for duplicate files**（哈希会增加文件读取）；直接云扫描只列元数据，不进行重复检测。全盘 NTFS 加速扫描请使用 File → Run Elevated。
+3. 在 All Files 或 Largest Files 中排序查看，选中条目可在可视化图中定位；`Ctrl+F` 搜索，右键列头可增减字段，View 菜单切换图形。
+4. 清理前先在资源管理器中核对文件，清理后刷新结果；用 File → Save Results To CSV/JSON 保存扫描快照。
+5. 命令行导出：`/SaveTo`、`/SaveDupesTo`、`/SavePermsTo` 后接输出文件名与扫描目标，写入报告后退出；`/LoadFrom` 可重新打开已保存扫描。扫描不完整时即使已写出报告也会返回非零退出码。
 
-The recommended way to install WinDirStat is with a package manager, which also makes future updates easier:
+## 下载与资源
 
-* Install from the [Microsoft Store](https://apps.microsoft.com/detail/9ph1gl95p3wf) for Store-managed installation and updates
-* Install with `winget install -e --id WinDirStat.WinDirStat` (or use `winget upgrade` later)
-* Install with `choco install windirstat` (or use `choco upgrade windirstat` later)
-* Install with `scoop install extras/windirstat` (requires `scoop bucket add extras`)
+- 百度网盘分享：https://pan.baidu.com/s/1XL_aJkthvoGdPdsaxkb09A?pwd=qxrw
+- 提取码：qxrw
+- 官网：https://windirstat.net/
+- 源码仓库与 Releases：https://github.com/windirstat/windirstat
+- 用户指南与参考：https://github.com/windirstat/windirstat/wiki
+- 更新日志：CHANGELOG.md
 
-If you prefer a manual installer, need a portable archive, or want to browse older versions and beta builds, use the [GitHub releases page](https://github.com/windirstat/windirstat/releases/). If you are not sure which file to choose, download the **64-bit MSI installer**.
+> 安全提示：项目 popularity 较高，存在仿冒站点。请仅从官网、Microsoft Store、上述包管理器或官方 GitHub Releases 下载，避免过时或被篡改的安装包。
 
-| Download | Best for | What is inside |
-| --- | --- | --- |
-| [Microsoft Store app](https://apps.microsoft.com/detail/9ph1gl95p3wf) | Users who want one-click installation and Store-managed updates | Installs WinDirStat through the Microsoft Store app experience on supported Windows systems. |
-| [WinDirStat-x64.msi](https://github.com/windirstat/windirstat/releases/latest/download/WinDirStat-x64.msi) | Most users on modern Intel or AMD 64-bit Windows PCs | Standard Windows installer for 64-bit systems. Adds WinDirStat to the Start menu and installs it like a normal app. |
-| [WinDirStat-arm64.msi](https://github.com/windirstat/windirstat/releases/latest/download/WinDirStat-arm64.msi) | Windows on ARM devices, including newer Surface devices and other Snapdragon-based laptops | Standard Windows installer built for ARM64 Windows. |
-| [WinDirStat-x86.msi](https://github.com/windirstat/windirstat/releases/latest/download/WinDirStat-x86.msi) | Older 32-bit Windows installations | Standard Windows installer for 32-bit systems. |
-| [MSIX bundle](https://github.com/windirstat/windirstat/releases/latest) | Windows App Installer or Store-style deployment across different CPU types | If the release includes an `.msixbundle` asset, it can contain packages for multiple CPU types and Windows chooses the right package for your device. |
-| [WinDirStat.zip](https://github.com/windirstat/windirstat/releases/latest/download/WinDirStat.zip) | Portable use, testing, or running without an installer | Zip archive containing the WinDirStat executables. Extract it first, then run the executable for your CPU type. |
-| [WinDirStat.7z](https://github.com/windirstat/windirstat/releases/latest/download/WinDirStat.7z) | Portable use when you already have 7-Zip installed | Same kind of portable executable archive as the zip file, usually with a smaller download size. |
+## 兼容性
 
-Running from an archive does not automatically enable portable settings. Enable **Options > Settings > General > Run in portable mode**, or rename the executable to `WinDirStat-portable.exe` to force local settings in a matching `.ini` file beside it. A forced portable executable keeps using that file on read-only media, but cannot save preference changes there. Remembered cloud credentials use Windows Credential Manager and do not travel with the INI file.
+支持 Windows 7、8、8.1、10、11，以及 Windows Server 2008 R2、2012、2012 R2、2016、2019、2022、2025。Store/MSIX 包需要 Windows 10 1809 或更高版本；旧系统请使用 MSI 安装包或便携压缩包。
 
-## Copyright / Licenses
+## 许可与贡献
 
-* Copyright © WinDirStat Team ([windirstat.net](https://windirstat.net/))
-
-The application itself is distributed under the terms of the [GPL v3 or later](windirstat/res/license.txt), but parts of the source code are also available under more lenient license terms.
-
-The logo and all derivatives are available under the terms of the Creative
-Commons license [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-
-## Compatibility
-
-The desktop executable supports the following operating systems. Store/MSIX packages require Windows 10 version 1809 or later; choose an MSI installer or portable archive for older supported systems.
-
-* Windows 7
-* Windows 8
-* Windows 8.1
-* Windows 10
-* Windows 11
-* Windows Server 2008 R2
-* Windows Server 2012
-* Windows Server 2012 R2
-* Windows Server 2016
-* Windows Server 2019
-* Windows Server 2022
-* Windows Server 2025
-
-## Resources
-
-* A [website](https://windirstat.net/)
-* The [user guide and reference](https://github.com/windirstat/windirstat/wiki)
-* A [blog](https://blog.windirstat.net/)
-* Twitter/X as [@windirstat](https://x.com/windirstat)
-* SubReddit [r/WinDirStat](https://www.reddit.com/r/WinDirStat/)
-
-Find a more up-to-date list of resources on the website and the blog at any point in time.
-
-## Official Downloads and Malware Warning
-
-WinDirStat's popularity has led to unofficial websites that copy the project's name, branding, or downloads. These sites are not operated by the WinDirStat team, may offer outdated or modified files, and may expose users to malware.
-
-For your safety, install WinDirStat only through the Microsoft Store link and package managers listed above, the official [GitHub releases](https://github.com/windirstat/windirstat/releases/), or links from [windirstat.net](https://windirstat.net/). The team reports impersonation sites when possible, but takedowns are not always successful.
-
-## Building
-
-Open `windirstat.sln` in Visual Studio with the C++ desktop workload, MSVC v145 toolset with C++23 support, ATL, and a Windows SDK. Install the compiler tools for each architecture you build: x64, Win32, or ARM64. Git and Windows PowerShell are required by the build scripts; the first build downloads xxHash if it is absent.
-
-## Contributors
-
-You can contribute by responding to issues, [developing](https://github.com/windirstat/windirstat/wiki/Developers) source code, or developing [translations](https://github.com/windirstat/windirstat/wiki/Contribute-Translation).
-
-Thank you to everyone who has helped shape WinDirStat over the years.
-
-<a href="https://github.com/windirstat/windirstat/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=windirstat/windirstat&max=1000" alt="WinDirStat contributor tiles" />
-</a>
-
-For additional historical contributors, testers, and translators, please check out [the contributors page](CONTRIBUTORS.md).
-
-## Logo
-
-![WinDirStat logo](windirstat/logos/logo_256px.png)
+程序本体采用 GPL v3 或更高版本，部分源码使用更宽松的许可；Logo 采用 CC BY 3.0。欢迎通过回复 issue、开发源码或贡献翻译参与项目，详情见开发者与翻译贡献指南。
